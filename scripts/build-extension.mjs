@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 
 const outputDirectory = "dist-extension";
 
@@ -17,5 +17,23 @@ await build({
 });
 
 await cp("extension/metadata.json", `${outputDirectory}/metadata.json`);
+
+await build({
+  entryPoints: ["src/ipc-server.ts"],
+  outfile: `${outputDirectory}/backend/ipc-server.js`,
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node22",
+});
+
+await writeFile(
+  `${outputDirectory}/backend/package.json`,
+  '{"type":"module"}\n',
+);
+
+await cp("icons/", `${outputDirectory}/icons/`, {
+  recursive: true,
+});
 
 console.log("GNOME extension built successfully.");
