@@ -1,3 +1,5 @@
+import { logger } from "./logger.js";
+
 export class VolumeCoordinator {
   private activeSinks = new Set<number>();
   private pendingVolumes = new Map<number, number>();
@@ -23,7 +25,7 @@ export class VolumeCoordinator {
         try {
           await setSinkVolume(sinkIndex, nextVolume);
         } catch (error) {
-          console.error("Failed to set sink volume:", error);
+          logger.error("Failed to set volume fro audio stream", error);
         }
       }
     } finally {

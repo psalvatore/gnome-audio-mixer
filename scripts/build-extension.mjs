@@ -36,4 +36,4 @@ await cp("icons/", `${outputDirectory}/icons/`, {
   recursive: true,
 });
 
-console.log("GNOME extension built successfully.");
+console.log("Extension built successfully");

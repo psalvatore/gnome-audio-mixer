@@ -12,8 +12,6 @@ const volumeCoordinator = new VolumeCoordinator();
 controller.start();
 
 const receive = createIpcCommandReceiver((command) => {
-  console.error("Command recieved: ", command);
-
   switch (command.type) {
     case "set-sink-volume":
       void volumeCoordinator.requestVolumeChange(
