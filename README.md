@@ -4,9 +4,7 @@ Provides separate volume controls for output devices and application audio strea
 
 ## Overview
 
-GNOME Audio Mixer is a GNOME Shell extension that provides per-device and per-application volume controls directly from the top bar.
-
-I developed this extension because existing audio management tools, such as pavucontrol, required opening a separate application to adjust individual audio streams. I wanted the same functionality conveniently accessible from GNOME's top bar.
+I developed GNOME Audio Mixer to make managing individual output devices and application audio streams more convenient within my own GNOME desktop environment. The project also provided an opportunity to explore GNOME Shell extension development while gaining practical experience with TypeScript, Node.js, and interprocess communication.
 
 ## Screenshot
 
