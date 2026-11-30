@@ -14,8 +14,8 @@
     "package:release": "npm run build && npm run build:extension && mkdir -p \"release/\" && rm -f \"release/gnome-audio-mixer@psalvatore-v${npm_package_version}.zip\" && (cd dist-extension && zip -r \"../release/gnome-audio-mixer@psalvatore-v${npm_package_version}.zip\" .)"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "psalvatore",
+  "license": "GPL-2.0-or-later",
   "type": "module",
   "devDependencies": {
     "@girs/gnome-shell": "^50.0.4",

@@ -36,4 +36,6 @@ await cp("icons/", `${outputDirectory}/icons/`, {
   recursive: true,
 });
 
+await cp("LICENSE", `${outputDirectory}/LICENSE`);
+
 console.log("Extension built successfully");

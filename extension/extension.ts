@@ -32,6 +32,9 @@ export default class extends Extension {
     });
 
     this._indicator = new PanelMenu.Button(0.0, "button", false);
+    this._indicator.set_style(
+      "-natural-hpadding: 2px; -minimum-hpadding: 2px;",
+    );
     this._indicator.add_child(icon);
     Main.panel.addToStatusArea(this.uuid, this._indicator);
 

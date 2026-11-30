@@ -2,11 +2,9 @@
   "compilerOptions": {
     "rootDir": "..",
     "outDir": "../dist-extension",
-
     "module": "ESNext",
     "target": "ES2022",
     "types": [],
-
     "strict": true,
     "moduleResolution": "Bundler",
     "skipLibCheck": true,
