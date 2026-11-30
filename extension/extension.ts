@@ -10,6 +10,7 @@ import { AudioMenu } from "./audio-menu.js";
 import { isValidAudioMessage } from "../src/validation.js";
 import { getSinkChanges, getSinkInputChanges } from "../src/audio-diff.js";
 import { AudioState } from "../src/types.js";
+import { logger } from "./logger.js";
 
 export default class extends Extension {
   private _indicator: PanelMenu.Button | null = null;
@@ -31,6 +32,9 @@ export default class extends Extension {
     });
 
     this._indicator = new PanelMenu.Button(0.0, "button", false);
+    this._indicator.set_style(
+      "-natural-hpadding: 2px; -minimum-hpadding: 2px;",
+    );
     this._indicator.add_child(icon);
     Main.panel.addToStatusArea(this.uuid, this._indicator);
 
@@ -73,8 +77,6 @@ export default class extends Extension {
           if (!this._state) {
             this._state = message.payload;
             this._audioMenu?.initMenu(this._state);
-
-            console.log("GNOME Audio Mixer: initialized menu.");
           } else {
             const sinkChanges = getSinkChanges(
               this._state.sinks,
@@ -84,28 +86,18 @@ export default class extends Extension {
             if (sinkChanges.updated.length > 0) {
               for (const updatedSink of sinkChanges.updated) {
                 this._audioMenu?.renderMenuItem(updatedSink);
-
-                console.log(
-                  `GNOME Audio Mixer: updated sink ${updatedSink.index}`,
-                );
               }
             }
 
             if (sinkChanges.added.length > 0) {
               for (const addedSink of sinkChanges.added) {
                 this._audioMenu?.renderMenuItem(addedSink);
-
-                console.log(`GNOME Audio Mixer: added sink ${addedSink.index}`);
               }
             }
 
             if (sinkChanges.removed.length > 0) {
               for (const removedSink of sinkChanges.removed) {
                 this._audioMenu?.destroyMenuItem(removedSink);
-
-                console.log(
-                  `GNOME Audio Mixer: removed sink ${removedSink.index}`,
-                );
               }
             }
 
@@ -117,30 +109,18 @@ export default class extends Extension {
             if (sinkInputChanges.updated.length > 0) {
               for (const updatedSinkInput of sinkInputChanges.updated) {
                 this._audioMenu?.renderMenuItem(updatedSinkInput);
-
-                console.log(
-                  `GNOME Audio Mixer: updated sink ${updatedSinkInput.index}`,
-                );
               }
             }
 
             if (sinkInputChanges.added.length > 0) {
               for (const addedSinkInput of sinkInputChanges.added) {
                 this._audioMenu?.renderMenuItem(addedSinkInput);
-
-                console.log(
-                  `GNOME Audio Mixer: added sink ${addedSinkInput.index}`,
-                );
               }
             }
 
             if (sinkInputChanges.removed.length > 0) {
               for (const removedSinkInput of sinkInputChanges.removed) {
                 this._audioMenu?.destroyMenuItem(removedSinkInput);
-
-                console.log(
-                  `GNOME Audio Mixer: removed sink ${removedSinkInput.index}`,
-                );
               }
             }
 
@@ -151,7 +131,7 @@ export default class extends Extension {
           break;
       }
     } else {
-      console.log("Audio IPC expected audio message.");
+      console.warn("IPC expected valid audio message");
     }
   }
 }

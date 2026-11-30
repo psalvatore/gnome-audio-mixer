@@ -129,8 +129,6 @@ export class AudioMenu {
     }
 
     const sliderHandlerId = slider.connect("notify::value", () => {
-      console.log("slider value changed");
-
       this.sendCommand({
         type: volumeCommand,
         sinkIndex: audioStream.index,
@@ -143,8 +141,6 @@ export class AudioMenu {
       : "audio-volume-high-symbolic";
 
     muteButton.connect("clicked", () => {
-      console.log("mute button clicked");
-
       const currentStream = this.getCurrentAudioStreamById(
         sinkType,
         audioStream.index,

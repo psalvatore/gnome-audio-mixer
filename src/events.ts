@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { LineBuffer } from "./line-buffer.js";
 import { parseAudioEvent } from "./audio-events.js";
 import { debounce } from "./debounce.js";
+import { logger } from "./logger.js";
 
 export function subscribeToAudioEvents(onAudioChange: () => void): () => void {
   const child = spawn("pactl", ["subscribe"]);
@@ -19,7 +20,7 @@ export function subscribeToAudioEvents(onAudioChange: () => void): () => void {
   });
 
   child.on("error", (error) => {
-    console.error("Failed to start pactl:", error.message);
+    logger.error("Failed to start pactl event subscription", error);
   });
 
   return () => {

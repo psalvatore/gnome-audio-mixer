@@ -1,3 +1,5 @@
+import { logger } from "./logger.js";
+
 export function createRefreshCoordinator(
   refresh: () => Promise<void>,
 ): () => void {
@@ -13,7 +15,7 @@ export function createRefreshCoordinator(
         try {
           await refresh();
         } catch (error) {
-          console.error(error);
+          logger.error("Audio state refresh failed", error);
         }
       } while (refreshPending);
     } finally {

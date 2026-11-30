@@ -1,5 +1,6 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import { logger } from "./logger.js";
 
 export class AudioIpcClient {
   private _sessionId = 0;
@@ -40,7 +41,7 @@ export class AudioIpcClient {
         [line] = inputStream.read_line_finish_utf8(result);
       } catch (error) {
         if (!cancellable.is_cancelled()) {
-          console.error("Audio IPC read error:", error);
+          logger.error("IPC stdout read failed", error);
         }
         return;
       }
@@ -49,11 +50,20 @@ export class AudioIpcClient {
         return;
       }
 
+      let parsed: unknown;
+
       try {
-        const parsed = JSON.parse(line);
+        parsed = JSON.parse(line);
+      } catch (error) {
+        logger.error("IPC JSON parsing failed", error);
+        this.readNextLine(inputStream, cancellable);
+        return;
+      }
+
+      try {
         this.onMessage(parsed);
       } catch (error) {
-        console.error("Audio IPC JSON Error:" + error);
+        logger.error("IPC message handler failed", error);
       }
 
       this.readNextLine(inputStream, cancellable);
@@ -68,7 +78,7 @@ export class AudioIpcClient {
     const outputStream = this._subprocess?.get_stdin_pipe();
 
     if (!outputStream) {
-      console.error("Audio IPC: stdin pipe unavailable");
+      logger.warn("IPC stdin pipe unavailable");
       return;
     }
 
@@ -81,10 +91,9 @@ export class AudioIpcClient {
     outputStream.write_all_async(command, 0, cancellable, (stream, result) => {
       try {
         stream?.write_all_finish(result);
-        console.log("Audio IPC command written");
       } catch (error) {
         if (!cancellable?.is_cancelled()) {
-          console.error("Audio IPC write error:", error);
+          logger.error("IPC write error", error);
         }
       } finally {
         if (sessionId !== this._sessionId) return;
@@ -164,7 +173,7 @@ export class AudioIpcClient {
           subprocess.wait_finish(result);
         } catch (error) {
           if (sessionId === this._sessionId) {
-            console.error("Failed to wait for audio backend:", error);
+            logger.error("IPC failed to wait for backend", error);
           }
           return;
         }
@@ -179,17 +188,17 @@ export class AudioIpcClient {
         }
 
         if (subprocess.get_if_exited()) {
-          console.error(
-            `Audio backend exited unexpectedly (code: ${subprocess.get_exit_status()})`,
+          logger.warn(
+            `Backend exited unexpectedly (code: ${subprocess.get_exit_status()})`,
           );
         } else if (subprocess.get_if_signaled()) {
-          console.error(
-            `Audio backend terminated by signal ${subprocess.get_term_sig()}`,
+          logger.warn(
+            `Backend terminated by signal ${subprocess.get_term_sig()}`,
           );
         }
 
         if (this._consecutiveRestarts >= 5) {
-          console.error("Too many failed consecutive restart attempts");
+          logger.error("Too many failed consecutive restart attempts");
           return;
         }
 
@@ -199,10 +208,10 @@ export class AudioIpcClient {
   }
 
   private _handleStartupFailure(error: unknown): void {
-    console.error("Audio Backend failed to launch:", error);
+    logger.error("Backend failed to launch", error);
 
     if (this._consecutiveRestarts >= 5) {
-      console.error(
+      logger.error(
         "Too many failed consecutive restart attempts. Manually disable and re-enable extension to try again.",
       );
       return;
@@ -225,14 +234,14 @@ export class AudioIpcClient {
 
             if (line === null) return;
 
-            console.log("Node stderr:", line);
+            logger.warn(`Backend stderr: ${line}`);
 
             if (!cancellable?.is_cancelled()) {
               readStderrLine();
             }
           } catch (error) {
             if (!cancellable?.is_cancelled()) {
-              console.error("Node stderr read error:", error);
+              logger.error("IPC stderr read failed", error);
             }
           }
         });
@@ -265,6 +274,10 @@ export class AudioIpcClient {
 
     const sessionId = this._sessionId;
     const timeout = 1000 * 2 ** (this._consecutiveRestarts - 1);
+
+    logger.warn(
+      `Scheduling backend restart ${this._consecutiveRestarts}/5 in ${timeout}ms`,
+    );
 
     this._restartSourceId = GLib.timeout_add(
       GLib.PRIORITY_DEFAULT,

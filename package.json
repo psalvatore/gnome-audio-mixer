@@ -6,17 +6,16 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build": "tsc",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:types": "tsc --project tests/tsconfig.json",
+    "build": "tsc",
     "build:extension": "tsc --project extension/tsconfig.json --noEmit && node scripts/build-extension.mjs",
-    "package:assets": "mkdir -p dist-extension/icons && cp icons/*.svg dist-extension/icons/",
-    "package:backend": "mkdir -p dist-extension/backend && cp -R dist/. dist-extension/backend/ && printf '{\"type\":\"module\"}\\n' > dist-extension/backend/package.json",
-    "deploy:extension": "npm run build && npm run build:extension && npm run package:backend && npm run package:assets && mkdir -p \"$HOME/.local/share/gnome-shell/extensions/gnome-audio-mixer@psalvatore\" && cp -R dist-extension/. \"$HOME/.local/share/gnome-shell/extensions/gnome-audio-mixer@psalvatore/\""
+    "deploy:extension": "npm run build && npm run build:extension && mkdir -p \"$HOME/.local/share/gnome-shell/extensions/gnome-audio-mixer@psalvatore\" && cp -R dist-extension/. \"$HOME/.local/share/gnome-shell/extensions/gnome-audio-mixer@psalvatore/\"",
+    "package:release": "npm run build && npm run build:extension && mkdir -p \"release/\" && rm -f \"release/gnome-audio-mixer@psalvatore-v${npm_package_version}.zip\" && (cd dist-extension && zip -r \"../release/gnome-audio-mixer@psalvatore-v${npm_package_version}.zip\" .)"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "psalvatore",
+  "license": "GPL-2.0-or-later",
   "type": "module",
   "devDependencies": {
     "@girs/gnome-shell": "^50.0.4",
